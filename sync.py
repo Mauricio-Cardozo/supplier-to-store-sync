@@ -43,6 +43,29 @@ def guess_column(df: pd.DataFrame, hints: list[str]) -> str | None:
     return None
 
 
+PRICE_FIELD = "price"
+STOCK_FIELD = "stock"
+
+
+def _coerce_numeric(out: pd.DataFrame, mapping: dict) -> pd.DataFrame:
+    for target, source_field in mapping.items():
+        if target not in out.columns or not isinstance(out[target], pd.Series):
+            continue
+        if source_field == STOCK_FIELD:
+            values = pd.to_numeric(out[target], errors="coerce")
+            bad = int(values.isna().sum())
+            if bad:
+                print(f"Warning: {bad} rows had non-numeric stock, set to 0")
+            out[target] = values.fillna(0).astype(int)
+        elif source_field == PRICE_FIELD:
+            values = pd.to_numeric(out[target], errors="coerce")
+            bad = int(values.isna().sum())
+            if bad:
+                print(f"Warning: {bad} rows had non-numeric price, left empty")
+            out[target] = values
+    return out
+
+
 def map_columns(df: pd.DataFrame, mapping: dict) -> pd.DataFrame:
     result = {}
     for target, source_field in mapping.items():
@@ -56,7 +79,8 @@ def map_columns(df: pd.DataFrame, mapping: dict) -> pd.DataFrame:
                 result[target] = df[guessed]
             else:
                 result[target] = ""
-    return pd.DataFrame(result)
+    out = pd.DataFrame(result, index=df.index)
+    return _coerce_numeric(out, mapping)
 
 
 def main():
