@@ -1,3 +1,5 @@
+![tests](https://github.com/mauricio-cardozo/supplier-to-store-sync/actions/workflows/tests.yml/badge.svg)
+
 # Supplier-to-Store Sync
 
 **Convert supplier price lists into Shopify/WooCommerce import files — automatically.**
@@ -22,21 +24,28 @@ Supplier Excel/CSV → mapping config → Shopify CSV or WooCommerce CSV
 pip install -r requirements.txt
 
 # Use the built-in mapping template
-python sync.py sample_data/supplier_inventory.xlsx --template shopify
+python sync.py sample_data/supplier_inventory.csv --template shopify
 
 # Or use a custom mapping file
-python sync.py sample_data/supplier_inventory.xlsx --mapping my_mapping.json
+python sync.py sample_data/supplier_inventory.csv --mapping my_mapping.json
+
+# Choose where the output goes (default: output/<input>_for_store.csv)
+python sync.py sample_data/supplier_inventory.csv -t woocommerce -o woo_import.csv
 ```
 
 ## Output
 
 A CSV ready to import via Shopify's admin panel or WooCommerce's CSV import tool.
 
+Price and stock columns are cleaned so the import doesn't fail: non-numeric stock (e.g. `N/A`) becomes `0`, non-numeric prices are left empty, and the tool prints a warning with the number of affected rows.
+
 ## Example mapping
 
 The tool comes with default mappings for:
-- **Shopify** → `Handle`, `Title`, `Body (HTML)`, `Variant SKU`, `Variant Price`, `Variant Inventory Qty`
-- **WooCommerce** → `ID`, `Name`, `SKU`, `Price`, `Stock`
+- **Shopify** → `Title`, `Body (HTML)`, `Variant SKU`, `Variant Price`, `Variant Inventory Qty`, `Variant Weight`, `Status`
+- **WooCommerce** → `Name`, `SKU`, `Price`, `Stock`, `Description`, `Categories`
+
+Supplier columns are matched by exact name first (case-insensitive, spaces and dashes treated as `_`), then by partial match.
 
 Add your own mapping with a simple JSON file:
 
@@ -56,3 +65,13 @@ You get a weekly price list from your supplier. Instead of reformatting it manua
 ---
 
 **Tech stack:** Python · pandas · openpyxl
+
+## Running tests
+
+```bash
+pip install -r requirements-dev.txt && pytest
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
