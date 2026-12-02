@@ -39,6 +39,10 @@ A CSV ready to import via Shopify's admin panel or WooCommerce's CSV import tool
 
 Price and stock columns are cleaned so the import doesn't fail: non-numeric stock (e.g. `N/A`) becomes `0`, non-numeric prices are left empty, and the tool prints a warning with the number of affected rows.
 
+## Example run
+
+![Terminal output](screenshots/terminal-output.png)
+
 ## Example mapping
 
 The tool comes with default mappings for:
