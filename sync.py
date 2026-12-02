@@ -25,10 +25,20 @@ DEFAULT_MAPPINGS = {
 }
 
 
+def _normalize(name: str) -> str:
+    return str(name).strip().lower().replace(" ", "_").replace("-", "_")
+
+
 def guess_column(df: pd.DataFrame, hints: list[str]) -> str | None:
-    for hint in hints:
+    norm_hints = [_normalize(h) for h in hints]
+    # Exact match on the normalized name wins over substring matches
+    for hint in norm_hints:
         for col in df.columns:
-            if hint in col.lower().replace(" ", "_"):
+            if _normalize(col) == hint:
+                return col
+    for hint in norm_hints:
+        for col in df.columns:
+            if hint in _normalize(col):
                 return col
     return None
 
