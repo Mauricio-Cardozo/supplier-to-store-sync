@@ -24,6 +24,9 @@ DEFAULT_MAPPINGS = {
     },
 }
 
+PRICE_FIELD = "price"
+STOCK_FIELD = "stock"
+
 
 def _normalize(name: str) -> str:
     return str(name).strip().lower().replace(" ", "_").replace("-", "_")
@@ -43,8 +46,15 @@ def guess_column(df: pd.DataFrame, hints: list[str]) -> str | None:
     return None
 
 
-PRICE_FIELD = "price"
-STOCK_FIELD = "stock"
+def read_input(path) -> pd.DataFrame:
+    p = Path(path)
+    suffix = p.suffix.lower()
+    if suffix in (".csv", ".tsv"):
+        sep = "\t" if suffix == ".tsv" else ","
+        return pd.read_csv(p, sep=sep, dtype=str)
+    if suffix in (".xls", ".xlsx"):
+        return pd.read_excel(p, dtype=str)
+    raise ValueError(f"Unsupported format: {p.suffix or '(no extension)'} (use .csv, .tsv, .xls or .xlsx)")
 
 
 def _coerce_numeric(out: pd.DataFrame, mapping: dict) -> pd.DataFrame:
@@ -83,24 +93,21 @@ def map_columns(df: pd.DataFrame, mapping: dict) -> pd.DataFrame:
     return _coerce_numeric(out, mapping)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Convert supplier data to store format")
-    parser.add_argument("input", help="Supplier file (CSV/Excel)")
+    parser.add_argument("input", help="Supplier file (CSV/TSV/Excel)")
     parser.add_argument("--template", "-t", choices=["shopify", "woocommerce"], help="Built-in template")
     parser.add_argument("--mapping", "-m", help="Custom mapping JSON file")
-    args = parser.parse_args()
+    parser.add_argument("--output", "-o", help="Output CSV path (default: output/<input>_for_store.csv)")
+    args = parser.parse_args(argv)
 
     if not args.template and not args.mapping:
         sys.exit("Specify --template or --mapping")
 
-    p = Path(args.input)
-    if p.suffix in (".csv", ".tsv"):
-        sep = "\t" if p.suffix == ".tsv" else ","
-        df = pd.read_csv(p, sep=sep, dtype=str)
-    elif p.suffix in (".xls", ".xlsx"):
-        df = pd.read_excel(p, dtype=str)
-    else:
-        sys.exit("Unsupported format")
+    try:
+        df = read_input(args.input)
+    except ValueError as e:
+        sys.exit(str(e))
 
     if args.mapping:
         with open(args.mapping) as f:
@@ -110,9 +117,11 @@ def main():
 
     out = map_columns(df, mapping)
 
-    output_dir = Path("output")
-    output_dir.mkdir(exist_ok=True)
-    out_path = output_dir / f"{p.stem}_for_store.csv"
+    if args.output:
+        out_path = Path(args.output)
+    else:
+        out_path = Path("output") / f"{Path(args.input).stem}_for_store.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(out_path, index=False)
     print(f"{len(out)} rows mapped → {out_path}")
 
