@@ -1,7 +1,8 @@
-name,price,stock,sku,category,description
-Cepillo Automatico A Vapor Quita Pelos,8000,N/A,BR-001,Mascotas,Cepillo automatico a vapor que quita pelos de mascotas
-Guante Quita Pelos Mascotas,8540,15,MAyK 00135,Mascotas,Guante quita pelos para mascotas
-Corral Plegable para Mascotas,1,N/A,Fordablepetplayten,Mascotas,Corral plegable para mascotas
-Cama Perro Grande,15000,8,CP-002,Perros,Cama grande para perros
-Comedero Automatico 5L,22000,3,CF-001,Mascotas,Comedero automatico de 5 litros
-Bebedero Tipo Fuente,18500,12,BF-001,Mascotas,Bebedero tipo fuente para mascotas
+Item Code,Product Name,Cost Price,Qty Available,Category,Weight
+BR001,Steam Grooming Brush,$8.50,24,Grooming,180 g
+MK00135,Pet Hair Glove,$6.20,15 units,Grooming,90 g
+PL210,Folding Playpen,"$1,250.00",N/A,Playpens,14.5 kg
+CP002,Dog Bed Large,$42.00,8,Beds,2.1 kg
+CF001,Automatic Feeder 5L,ask rep,3,Feeding,1.8 kg
+BF001,Pet Water Fountain,$27.90,12,Feeding,950 g
+CP002,Dog Bed Large,$39.00,8,Beds,2.1 kg
