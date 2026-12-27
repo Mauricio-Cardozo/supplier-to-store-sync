@@ -8,6 +8,8 @@ Your supplier sends you an Excel with 500 products. Your store needs a specific 
 
 This tool takes your supplier's file, maps it to your store's format, and generates a ready-to-import CSV — no copy-pasting required.
 
+**[Try it in your browser](https://mauricio-cardozo.github.io/supplier-to-store-sync/)**: no install, and your file is never uploaded.
+
 ## Before → After
 
 ![Supplier-to-Store Sync](screenshots/before-after.png)
@@ -23,7 +25,7 @@ Supplier Excel/CSV → mapping config → Shopify CSV or WooCommerce CSV
 ```bash
 pip install -r requirements.txt
 
-# Use the built-in mapping template
+# Use a built-in store format
 python sync.py sample_data/supplier_inventory.csv --template shopify
 
 # Or use a custom mapping file
@@ -33,32 +35,50 @@ python sync.py sample_data/supplier_inventory.csv --mapping my_mapping.json
 python sync.py sample_data/supplier_inventory.csv -t woocommerce -o woo_import.csv
 ```
 
-## Output
-
-A CSV ready to import via Shopify's admin panel or WooCommerce's CSV import tool.
-
-Price and stock columns are cleaned so the import doesn't fail: non-numeric stock (e.g. `N/A`) becomes `0`, non-numeric prices are left empty, and the tool prints a warning with the number of affected rows.
-
 ## Example run
 
 ![Terminal output](screenshots/terminal-output.png)
 
-## Example mapping
+## What it does
 
-The tool comes with default mappings for:
-- **Shopify** → `Title`, `Body (HTML)`, `Variant SKU`, `Variant Price`, `Variant Inventory Qty`, `Variant Weight`, `Status`
-- **WooCommerce** → `Name`, `SKU`, `Price`, `Stock`, `Description`, `Categories`
+- **Finds the columns**: "Item Code", "Qty Available" or "Precio" are recognized without setup. A retail price is preferred over a cost, and if there is only a cost it says so.
+- **Reads real prices and stock**: `$1,250.00`, `1.250,50 €`, `15 units`, `100+`. A price range or "ask rep" is never guessed.
+- **Leaves out products that would import wrong**: no name, no readable price or a repeated SKU. Each one is listed with its row and reason.
+- **Sets unclear stock to 0**, so you never sell what may not be there, and lists those rows.
+- **Leaves missing columns out** of the file instead of blank, so an update doesn't erase what the store already has.
 
-Supplier columns are matched by exact name first (case-insensitive, spaces and dashes treated as `_`), then by partial match.
+## Output
 
-Add your own mapping with a simple JSON file:
+| Supplier field | Shopify | WooCommerce |
+| --- | --- | --- |
+| Name | `Title`, `URL handle` | `Name` |
+| SKU | `SKU` | `SKU` |
+| Price | `Price` | `Regular price` |
+| Stock | `Inventory quantity` + tracking columns | `Stock` |
+| Description | `Description` | `Description` |
+| Category | `Type` | `Categories` |
+| Weight | `Weight value (grams)` | not included |
+
+The headers follow Shopify's [product CSV format](https://help.shopify.com/en/manual/products/import-export/using-csv) and the names WooCommerce's importer matches by itself.
+
+## Limits
+
+- One row is one product. Variants such as sizes or colors aren't grouped, so don't overwrite Shopify products that have variants.
+- Shopify only imports stock from a product CSV in stores with a single location.
+- New products arrive as active in Shopify and published in WooCommerce. Try a few rows first.
+- Weight needs a unit, in the cell or in the header.
+- A lone separator before three digits marks thousands: `1.250` is read as 1250.
+
+## Custom mapping
+
+Store column on the left, supplier column on the right. Every row is kept, and only `price` and `stock` are cleaned.
 
 ```json
 {
   "Title": "nombre",
-  "Variant SKU": "sku",
-  "Variant Price": "precio_dropshipping",
-  "Variant Inventory Qty": "stock"
+  "SKU": "sku",
+  "Price": "price",
+  "Vendor": "marca"
 }
 ```
 
@@ -69,6 +89,15 @@ You get a weekly price list from your supplier. Instead of reformatting it manua
 ---
 
 **Tech stack:** Python · pandas · openpyxl
+
+## Web demo
+
+`web/` runs the same `sync.py` in the browser with [Pyodide](https://pyodide.org), so there is no server. To run it locally:
+
+```bash
+mkdir -p _site && cp -r web/. sync.py _site/
+python -m http.server -d _site
+```
 
 ## Running tests
 
