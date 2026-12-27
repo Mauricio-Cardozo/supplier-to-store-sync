@@ -8,6 +8,8 @@ Your supplier sends you an Excel with 500 products. Your store needs a specific 
 
 This tool takes your supplier's file, maps it to your store's format, and generates a ready-to-import CSV — no copy-pasting required.
 
+**[Try it in your browser](https://mauricio-cardozo.github.io/supplier-to-store-sync/)**: no install, and your file is never uploaded.
+
 ## Before → After
 
 ![Supplier-to-Store Sync](screenshots/before-after.png)
@@ -87,6 +89,15 @@ You get a weekly price list from your supplier. Instead of reformatting it manua
 ---
 
 **Tech stack:** Python · pandas · openpyxl
+
+## Web demo
+
+`web/` runs the same `sync.py` in the browser with [Pyodide](https://pyodide.org), so there is no server. To run it locally:
+
+```bash
+mkdir -p _site && cp -r web/. sync.py _site/
+python -m http.server -d _site
+```
 
 ## Running tests
 
