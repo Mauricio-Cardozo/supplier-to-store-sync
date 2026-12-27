@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier list to Shopify or WooCommerce | Supplier-to-Store Sync</title>
+<meta name="description" content="Turn a supplier's Excel or CSV list into a product import file for Shopify or WooCommerce. It runs in your browser, so your file is never uploaded.">
+<meta property="og:title" content="Turn a supplier list into a store import">
+<meta property="og:description" content="A product CSV for Shopify or WooCommerce, from the list your supplier sends. Your file is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%232447b8'/><path d='M3.5 5.5h8M9 3l2.5 2.5L9 8M12.5 10.5h-8M7 8l-2.5 2.5L7 13' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M5.5 8.5h12M14 5l3.5 3.5L14 12M18.5 15.5h-12M10 12l-3.5 3.5L10 19" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>Supplier-to-Store</a>
+  <a href="https://github.com/Mauricio-Cardozo/supplier-to-store-sync">View the code</a>
+</nav>
+<main>
+  <header>
+    <h1>Turn a supplier list into a store import</h1>
+    <p>Add the Excel or CSV your supplier sends and download a product file for Shopify or WooCommerce, with the columns already matched.</p>
+  </header>
+
+  <div class="picker">
+    <label class="button big" for="file">Choose a file</label>
+    <input id="file" type="file" accept=".xlsx,.csv,.tsv">
+    <p class="or-drop">or drop it here</p>
+    <p class="private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Your file is never uploaded. It’s converted inside this page.</p>
+  </div>
+  <p class="samples">No file at hand? See what happens with a <button id="sample" type="button">sample supplier list</button></p>
+
+  <section id="result" aria-label="Result">
+    <p id="status" role="status">Loading the sample.</p>
+    <ul id="notes"></ul>
+    <div class="actions">
+      <fieldset id="store">
+        <legend>Import into</legend>
+        <label><input type="radio" name="store" value="shopify" checked><span>Shopify</span></label>
+        <label><input type="radio" name="store" value="woocommerce"><span>WooCommerce</span></label>
+      </fieldset>
+      <a id="download" class="button" hidden>Download Shopify CSV</a>
+    </div>
+
+    <div id="sheets">
+      <section class="sheet before" aria-labelledby="raw-title">
+        <div class="bar"><h2 id="raw-title">Before</h2><span id="raw-name"></span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Original rows"><table id="raw"></table></div>
+      </section>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <section class="sheet after" aria-labelledby="clean-title">
+        <div class="bar"><h2 id="clean-title">After</h2><span id="clean-name"></span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Rows ready to import"><table id="clean"></table></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">What this tool does</h2>
+    <div class="columns">
+      <div>
+        <h3>With your file</h3>
+        <ol>
+          <li>Reads the Excel or CSV and finds which column holds the name, SKU, price, stock, category and weight.</li>
+          <li>Turns text such as “$1,250.00” or “15 units” into numbers a store accepts.</li>
+          <li>Leaves out products with no name, no readable price or a repeated SKU, and tells you which rows.</li>
+          <li>Writes the CSV with the column names Shopify or WooCommerce expects.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>What it leaves to you</h3>
+        <ul>
+          <li>It doesn’t connect to your store. You import the file from your store’s admin.</li>
+          <li>It doesn’t add your markup. The price is the one in the list.</li>
+          <li>It doesn’t group sizes or colors. Each row is one product.</li>
+          <li>New products go live when you import them, so try a few rows first.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How it’s built</h3>
+        <ul>
+          <li><b>Python and pandas</b> match the columns and build the file.</li>
+          <li><b>openpyxl</b> reads Excel.</li>
+          <li><b>Pyodide</b> runs that same Python in your browser, so there’s no server.</li>
+          <li><b>pytest</b> checks every rule each time the code changes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Need it adapted to your supplier’s format? <a href="https://github.com/Mauricio-Cardozo">Contact Mauricio Cardozo</a></p>
+  <p>This is a demo of an open-source Python tool. The full version also accepts your own column mapping and has no row limit.</p>
+</footer>
+<div class="drop" aria-hidden="true">Drop your supplier list</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
